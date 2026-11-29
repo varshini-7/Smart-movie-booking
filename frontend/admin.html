@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>🛠️ Admin Dashboard</h1>
+        <p>Manage movies, shows, food and bookings</p>
+    </header>
+
+    <div class="container">
+
+        <h2>Admin Management</h2>
+
+        <div class="admin-menu">
+
+            <button onclick="showAdminSection('movies')">🎬 Manage Movies</button>
+
+            <button onclick="showAdminSection('shows')">🕐 Manage Shows</button>
+
+            <button onclick="showAdminSection('seats')">💺 Manage Seats</button>
+
+            <button onclick="showAdminSection('food')">🍿 Manage Food</button>
+
+            <button onclick="showAdminSection('bookings')">🎟️ View Bookings</button>
+
+        </div>
+<div id="moviesSection" class="admin-section">
+
+    <h3>🎬 Manage Movies</h3>
+
+    <input type="text" id="adminMovieName" placeholder="Movie Name">
+
+<input type="text" id="adminMovieGenre" placeholder="Genre">
+
+<input type="text" id="adminMovieLanguage" placeholder="Language">
+<select id="adminMovieAudience">
+    <option value="">Select Audience</option>
+    <option value="Family Friendly">Family Friendly</option>
+    <option value="Children">Children</option>
+    <option value="Adult">Adult</option>
+    <option value="Devotional">Devotional</option>
+</select>
+<input
+    type="number"
+    id="adminMovieRating"
+    placeholder="Rating (0-5)"
+    min="0"
+    max="5"
+    step="0.1"
+>
+
+<button onclick="addMovie()">Add Movie</button>
+
+<p id="movieMessage"></p>
+
+<div id="movieList"></div>
+
+</div>
+<div id="showsSection" class="admin-section">
+
+    <h3>🕐 Manage Shows</h3>
+
+   <select id="showMovie">
+    <option value="">Select Movie</option>
+</select>
+
+    <input type="text" id="showTime" placeholder="Show Time">
+
+    <button onclick="addShow()">Add Show</button>
+
+    <p id="showMessage"></p>
+
+    <div id="showList"></div>
+
+</div>
+<div id="seatsSection" class="admin-section">
+
+    <h3>💺 Manage Seats</h3>
+
+    <label>Select Seat:</label>
+
+    <select id="seatNumber">
+        <option>A1</option>
+        <option>A2</option>
+        <option>A3</option>
+        <option>A4</option>
+        <option>A5</option>
+        <option>A6</option>
+        <option>B1</option>
+        <option>B2</option>
+        <option>B3</option>
+        <option>B4</option>
+        <option>B5</option>
+        <option>B6</option>
+        <option>C1</option>
+        <option>C2</option>
+        <option>C3</option>
+        <option>C4</option>
+        <option>C5</option>
+        <option>C6</option>
+    </select>
+
+    <select id="seatStatus">
+        <option>Available</option>
+        <option>Booked</option>
+    </select>
+
+    <button onclick="updateSeat()">Update Seat</button>
+
+    <p id="seatMessage"></p>
+
+</div>
+<div id="foodSection" class="admin-section">
+
+    <h3>🍿 Manage Food</h3>
+
+    <input type="text" id="foodName" placeholder="Food Name">
+
+    <input type="number" id="foodPrice" placeholder="Price">
+
+    <button onclick="addFood()">Add Food</button>
+
+    <p id="foodMessage"></p>
+
+    <div id="foodList"></div>
+
+</div>
+<div id="bookingsSection" class="admin-section">
+
+    <h3>🎟️ View Bookings</h3>
+
+    <p>No bookings available yet.</p>
+
+</div>
+
+    </div>
+<script>
+function showAdminSection(section) {
+
+    if (section === "movies") {
+        document.getElementById("moviesSection").style.display = "block";
+    }
+
+    if (section === "shows") {
+        document.getElementById("showsSection").style.display = "block";
+    }
+
+    if (section === "seats") {
+        document.getElementById("seatsSection").style.display = "block";
+    }
+
+    if (section === "food") {
+        document.getElementById("foodSection").style.display = "block";
+    }
+
+    if (section === "bookings") {
+        document.getElementById("bookingsSection").style.display = "block";
+    }
+
+}
+function addMovie() {
+
+    const movieName = document.getElementById("adminMovieName").value;
+    const movieGenre = document.getElementById("adminMovieGenre").value;
+    const movieLanguage = document.getElementById("adminMovieLanguage").value;
+    const movieAudience = document.getElementById("adminMovieAudience").value;
+    const movieRating =
+    document.getElementById("adminMovieRating").value;
+
+    if (
+    movieName === "" ||
+    movieGenre === "" ||
+    movieLanguage === "" ||
+    movieAudience === "" ||
+    movieRating === ""
+) {
+        document.getElementById("movieMessage").textContent =
+            "Please enter all movie details.";
+        return;
+    }
+
+    fetch("http://localhost:3000/movies", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            movie_name: movieName,
+            genre: movieGenre,
+            language: movieLanguage,
+            audience: movieAudience,
+            rating: movieRating
+        })
+    })
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(data) {
+
+        console.log("Movie saved:", data);
+
+        const movie = document.createElement("p");
+
+        movie.textContent =
+            movieName + " | " +
+            movieGenre + " | " +
+            movieLanguage + " | " +
+            movieAudience;
+
+        document.getElementById("movieList").appendChild(movie);
+
+        document.getElementById("movieMessage").textContent =
+            "Movie added successfully!";
+
+        document.getElementById("adminMovieName").value = "";
+        document.getElementById("adminMovieGenre").value = "";
+        document.getElementById("adminMovieLanguage").value = "";
+        document.getElementById("adminMovieAudience").value = "";
+        document.getElementById("adminMovieRating").value = "";
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+        document.getElementById("movieMessage").textContent =
+            "Unable to save movie.";
+
+    });
+
+}
+function loadAdminMovies() {
+
+    fetch("http://localhost:3000/movies")
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(movies) {
+
+            const movieList = document.getElementById("movieList");
+
+            movieList.innerHTML = "";
+
+            movies.forEach(function(movie) {
+
+                const movieElement = document.createElement("p");
+
+                movieElement.textContent =
+                    movie.movie_name + " | " +
+                    movie.genre + " | " +
+                    movie.language + " | " +
+                    movie.audience + " ";
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete";
+
+                deleteButton.onclick = function() {
+                    deleteMovie(movie.movie_id, movieElement);
+                };
+
+                movieElement.appendChild(deleteButton);
+
+                movieList.appendChild(movieElement);
+
+            });
+
+        })
+        .catch(function(error) {
+
+            console.log("Error loading movies:", error);
+
+        });
+
+}
+
+
+function deleteMovie(movieId, movieElement) {
+
+    if (!confirm("Are you sure you want to delete this movie?")) {
+        return;
+    }
+
+    fetch("http://localhost:3000/movies/" + movieId, {
+        method: "DELETE"
+    })
+    .then(function(response) {
+
+        if (!response.ok) {
+            throw new Error("Movie cannot be deleted.");
+        }
+
+        return response.text();
+
+    })
+    .then(function(message) {
+
+        console.log(message);
+
+        movieElement.remove();
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+        alert("This movie cannot be deleted because it is connected to a show or booking.");
+
+    });
+
+}
+
+
+loadAdminMovies();
+function addShow() {
+
+    const movieSelect = document.getElementById("showMovie");
+    const movieId = movieSelect.value;
+    const movieName =
+        movieSelect.options[movieSelect.selectedIndex].text;
+
+    const showTime = document.getElementById("showTime").value;
+
+    if (movieId === "" || showTime === "") {
+        document.getElementById("showMessage").textContent =
+            "Please select a movie and enter show time.";
+        return;
+    }
+
+    fetch("http://localhost:3000/shows", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            movie_id: movieId,
+            show_time: showTime
+        })
+    })
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(data) {
+
+        console.log(data);
+
+        const show = document.createElement("p");
+
+        show.textContent =
+            movieName + " | " + showTime + " ";
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete";
+
+        deleteButton.onclick = function() {
+            deleteShow(data.show_id, show);
+        };
+
+        show.appendChild(deleteButton);
+
+        document.getElementById("showList").appendChild(show);
+
+        document.getElementById("showMessage").textContent =
+            "Show added successfully!";
+
+        document.getElementById("showMovie").value = "";
+        document.getElementById("showTime").value = "";
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+        document.getElementById("showMessage").textContent =
+            "Unable to save show.";
+
+    });
+}
+function loadShowMovies() {
+
+    fetch("http://localhost:3000/movies")
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(movies) {
+
+            const movieSelect = document.getElementById("showMovie");
+
+            movies.forEach(function(movie) {
+
+                const option = document.createElement("option");
+
+                option.value = movie.movie_id;
+                option.textContent = movie.movie_name;
+
+                movieSelect.appendChild(option);
+
+            });
+
+        })
+        .catch(function(error) {
+
+            console.log("Error loading movies:", error);
+
+        });
+
+}
+
+loadShowMovies();
+function deleteShow(showId, showElement) {
+
+    fetch("http://localhost:3000/shows/" + showId, {
+        method: "DELETE"
+    })
+    .then(function(response) {
+        return response.text();
+    })
+    .then(function(message) {
+
+        console.log(message);
+
+        showElement.remove();
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+    });
+
+}
+function updateSeat() {
+
+    const seatNumber = document.getElementById("seatNumber").value;
+    const seatStatus = document.getElementById("seatStatus").value;
+    const showId = 1;
+
+    fetch("http://localhost:3000/seats", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        show_id: showId,
+        seat_number: seatNumber,
+        status: seatStatus
+    })
+})
+.then(function(response) {
+    return response.text();
+})
+.then(function(message) {
+    console.log(message);
+})
+.catch(function(error) {
+    console.log("Error:", error);
+});
+
+    document.getElementById("seatMessage").textContent =
+        seatNumber + " is now " + seatStatus + ".";
+}
+function addFood() {
+
+    const foodName = document.getElementById("foodName").value;
+    const foodPrice = document.getElementById("foodPrice").value;
+
+    if (foodName === "" || foodPrice === "") {
+        document.getElementById("foodMessage").textContent =
+            "Please enter food name and price.";
+        return;
+    }
+
+    fetch("http://localhost:3000/food", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            food_name: foodName,
+            price: foodPrice
+        })
+    })
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(data) {
+
+        console.log("Food saved:", data);
+
+        const food = document.createElement("p");
+
+        food.textContent =
+            foodName + " | ₹" + foodPrice;
+
+        document.getElementById("foodList").appendChild(food);
+
+        document.getElementById("foodMessage").textContent =
+            "Food added successfully!";
+
+        document.getElementById("foodName").value = "";
+        document.getElementById("foodPrice").value = "";
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+        document.getElementById("foodMessage").textContent =
+            "Unable to save food.";
+
+    });
+
+}
+function loadAdminFood() {
+
+    fetch("http://localhost:3000/food")
+        .then(function(response) {
+            return response.json();
+        })
+        .then(function(foodItems) {
+
+            const foodList = document.getElementById("foodList");
+
+            foodList.innerHTML = "";
+
+            foodItems.forEach(function(food) {
+
+                const foodElement = document.createElement("p");
+
+                foodElement.textContent =
+                    food.food_name + " | ₹" + food.price + " ";
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "Delete";
+
+                deleteButton.onclick = function() {
+                    deleteFood(food.food_id, foodElement);
+                };
+
+                foodElement.appendChild(deleteButton);
+
+                foodList.appendChild(foodElement);
+
+            });
+
+        })
+        .catch(function(error) {
+
+            console.log("Error loading food:", error);
+
+        });
+
+}
+
+
+function deleteFood(foodId, foodElement) {
+
+    if (!confirm("Are you sure you want to delete this food item?")) {
+        return;
+    }
+
+    fetch("http://localhost:3000/food/" + foodId, {
+        method: "DELETE"
+    })
+    .then(function(response) {
+
+        if (!response.ok) {
+            throw new Error("Food could not be deleted.");
+        }
+
+        return response.text();
+
+    })
+    .then(function(message) {
+
+        console.log(message);
+
+        foodElement.remove();
+
+    })
+    .catch(function(error) {
+
+        console.log("Error:", error);
+
+        alert("Unable to delete food.");
+
+    });
+
+}
+
+
+loadAdminFood();
+fetch("http://localhost:3000/shows")
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(shows) {
+
+        console.log("Shows from database:", shows);
+
+        const showList = document.getElementById("showList");
+
+        shows.forEach(function(show) {
+
+            const showElement = document.createElement("p");
+
+            showElement.textContent =
+    show.movie_name +
+    " | " + show.show_time + " ";
+
+            const deleteButton = document.createElement("button");
+
+            deleteButton.textContent = "Delete";
+
+            deleteButton.onclick = function() {
+                deleteShow(show.show_id, showElement);
+            };
+
+            showElement.appendChild(deleteButton);
+
+            showList.appendChild(showElement);
+
+        });
+
+    })
+    .catch(function(error) {
+        console.log("Error loading shows:", error);
+    });
+    fetch("http://localhost:3000/seats")
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(seats) {
+
+        console.log("Seats from database:", seats);
+        const seatMessage = document.getElementById("seatMessage");
+
+seats.forEach(function(seat) {
+
+    const seatElement = document.createElement("p");
+
+    seatElement.textContent =
+        seat.seat_number + " | " + seat.status;
+
+    seatMessage.appendChild(seatElement);
+
+});
+
+    })
+    .catch(function(error) {
+        console.log("Error loading seats:", error);
+    });
+</script>
+
+</body>
+
+</html>

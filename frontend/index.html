@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Smart Movie Booking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Website Header -->
+    <header>
+
+        <h1>🎬 Smart Movie Booking</h1>
+        <p>Book movies, choose the best seats and stay within your budget.</p>
+       <button class="admin-button" onclick="window.location.href='admin-login.html'">
+    🛠️ Admin
+</button>
+       <button class="booking-button" onclick="window.location.href='booking-history.html'">
+    🎟️ My Bookings
+</button>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Search and Filters -->
+        <section class="search-box">
+
+            <h2>Find Your Movie</h2>
+
+           <input type="text" id="movieSearch" placeholder="Search for a movie...">
+
+            <br><br>
+
+            <label>Genre:</label>
+
+<select id="genreFilter">
+    <option>All Genres</option>
+    <option>Action</option>
+    <option>Comedy</option>
+    <option>Drama</option>
+    <option>Horror</option>
+    <option>Romance</option>
+    <option>Thriller</option>
+</select>
+
+            <label>Language:</label>
+
+<select id="languageFilter">
+    <option>All Languages</option>
+    <option>English</option>
+    <option>Telugu</option>
+    <option>Hindi</option>
+    <option>Tamil</option>
+</select>
+
+            <label>Audience:</label>
+
+<select id="audienceFilter">
+    <option>All Audiences</option>
+    <option>Family Friendly</option>
+    <option>Children</option>
+    <option>Adult</option>
+    <option>Devotional</option>
+</select>
+
+        </section>
+
+        <!-- Movies -->
+        <section>
+
+            <h2>Now Showing</h2>
+
+            <div class="movie-grid" id="movieList">
+
+                
+                </div>
+
+                
+
+                
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

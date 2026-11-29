@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Movie Details</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>🎬 Movie Details</h1>
+    </header>
+
+    <div class="container">
+
+        <div class="movie-card">
+
+            <h2 id="movieTitle">Rebel</h2>
+        </div>
+
+
+
+        <h3>Choose Your Show Time</h3>
+
+        <div class="show-times" id="showTimes">
+        </div>
+        <br><br>
+
+        <div id="seatSection" style="display: none;">
+
+            <h3>Choose Your Seats</h3>
+
+            <div class="screen">
+                🎬 SCREEN
+            </div>
+
+            <button id="recommendSeats">Recommend Best Seats</button>
+
+            <div class="seats">
+
+                <button class="seat">A1</button>
+                <button class="seat">A2</button>
+                <button class="seat">A3</button>
+                <button class="seat">A4</button>
+                <button class="seat">A5</button>
+                <button class="seat">A6</button>
+
+                <button class="seat">B1</button>
+                <button class="seat">B2</button>
+                <button class="seat">B3</button>
+                <button class="seat">B4</button>
+                <button class="seat">B5</button>
+                <button class="seat">B6</button>
+
+                <button class="seat">C1</button>
+                <button class="seat">C2</button>
+                <button class="seat">C3</button>
+                <button class="seat">C4</button>
+                <button class="seat">C5</button>
+                <button class="seat">C6</button>
+
+            </div>
+
+            <p>Selected Seats: <span id="selectedSeats">None</span></p>
+
+            <div class="budget-section">
+
+                <button id="budgetToggle" class="section-button">
+                    💰 Smart Budget Mode
+                </button>
+
+                <div id="budgetContent" class="section-content">
+
+                    <label>Enter your budget:</label>
+
+                    <input type="number" id="budget" placeholder="Enter amount">
+
+                    <button id="checkBudget">
+                        Check Budget
+                    </button>
+
+                    <p id="budgetResult"></p>
+
+                </div>
+
+            </div>
+            <div class="food-section">
+
+                <div class="food-section">
+
+                    <button id="foodToggle" class="section-button">
+                        🍿 Food Pre-Ordering
+                    </button>
+
+                    <div id="foodContent" class="section-content">
+
+                        <div id="foodList">
+                        </div>
+
+                        <div class="food-delivery">
+
+                            <p><strong>Food Delivery Option:</strong></p>
+
+                            <label>
+                                <input type="radio" name="foodDelivery" value="counter">
+                                Counter Pickup
+                            </label>
+
+                            <br>
+
+                            <label>
+                                <input type="radio" name="foodDelivery" value="seat">
+                                Seat Delivery During Interval
+                            </label>
+
+                        </div>
+
+                    </div>
+                    <div class="payment-section">
+
+                        <button id="paymentButton" class="section-button">
+                            💳 Payment
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+            <div id="seatSection" style="display: none;"></div>
+
+        </div>
+
+        
+
+
+        <div id="digitalTicket" class="digital-ticket">
+
+            <h3>🎟️ Digital Ticket</h3>
+            <p><strong>Booking ID:</strong> <span id="ticketBookingId"></span></p>
+
+            <p><strong>Movie:</strong> <span id="ticketMovie"></span></p>
+            <p><strong>Show Time:</strong> <span id="ticketTime"></span></p>
+            <p><strong>Seats:</strong> <span id="ticketSeats"></span></p>
+            <p><strong>Food:</strong> <span id="ticketFood"></span></p>
+            <p><strong>Payment:</strong> <span id="ticketPayment"></span></p>
+            <div class="ticket-qr">
+                <div class="qr-box">
+                    ▦
+                </div>
+                <p>Scan for ticket details</p>
+                <button id="printTicket">🖨️ Print Ticket</button>
+            </div>
+        </div>
+
+    </div>
+
+    </div>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const movieId = urlParams.get("id");
+
+        console.log("Selected Movie ID:", movieId);
+        fetch("http://localhost:3000/movies/" + movieId)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (movie) {
+
+                console.log("Selected movie from database:", movie);
+
+                document.getElementById("movieTitle").textContent =
+                    movie.movie_name;
+
+            })
+            .catch(function (error) {
+                console.log("Error loading movie:", error);
+            });
+        fetch("http://localhost:3000/shows?movie_id=" + movieId)
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (shows) {
+
+                console.log("Shows from database:", shows);
+
+                const showTimes = document.getElementById("showTimes");
+
+                shows.forEach(function (show) {
+
+                    const button = document.createElement("button");
+
+                    button.textContent = show.show_time;
+
+                    button.dataset.showId = show.show_id;
+
+                    button.onclick = function () {
+                        selectTime(button);
+                    };
+
+                    showTimes.appendChild(button);
+
+                });
+
+            })
+            .catch(function (error) {
+                console.log("Error loading shows:", error);
+            });
+
+        function selectTime(button) {
+
+            const buttons = document.querySelectorAll(".show-times button");
+
+            buttons.forEach(function (btn) {
+                btn.classList.remove("selected");
+            });
+            document.querySelectorAll(".seat").forEach(function (seat) {
+                seat.disabled = false;
+                seat.classList.remove("booked-seat");
+            });
+
+            button.classList.add("selected");
+
+            const showId = button.dataset.showId;
+
+            console.log("Selected Show ID:", showId);
+
+            document.getElementById("seatSection").style.display = "block";
+            document.getElementById("paymentButton").parentElement.style.display = "block";
+            document.getElementById("bookNow").style.display = "block";
+
+            fetch("http://localhost:3000/seats/" + showId)
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (seatsFromDatabase) {
+
+                    console.log("Seats for selected show:", seatsFromDatabase);
+
+                    seatsFromDatabase.forEach(function (seatFromDatabase) {
+
+                        const seatButton = Array.from(document.querySelectorAll(".seat"))
+                            .find(function (button) {
+                                return button.textContent === seatFromDatabase.seat_number;
+                            });
+
+                        if (seatButton && seatFromDatabase.status === "Booked") {
+                            seatButton.disabled = true;
+                            seatButton.classList.add("booked-seat");
+                        }
+
+                    });
+
+                })
+                .catch(function (error) {
+                    console.log("Error loading seats:", error);
+                });
+        }
+        const seats = document.querySelectorAll(".seat");
+
+        seats.forEach(function (seat) {
+
+            seat.addEventListener("click", function () {
+
+                seat.classList.toggle("selected-seat");
+
+                const selected = document.querySelectorAll(".selected-seat");
+
+                const seatNames = [];
+
+                selected.forEach(function (item) {
+                    seatNames.push(item.textContent);
+                });
+
+                document.getElementById("selectedSeats").textContent =
+                    seatNames.length > 0 ? seatNames.join(", ") : "None";
+            });
+
+        });
+        document.getElementById("recommendSeats").addEventListener("click", function () {
+
+            const availableSeats = document.querySelectorAll(".seat:not(.selected-seat)");
+
+            if (availableSeats.length === 0) {
+                alert("No seats available.");
+                return;
+            }
+
+            const middleSeats = ["A3", "A4", "B3", "B4", "C3", "C4"];
+
+            let recommended = [];
+
+            availableSeats.forEach(function (seat) {
+                if (middleSeats.includes(seat.textContent)) {
+                    recommended.push(seat);
+                }
+            });
+
+            recommended.slice(0, 2).forEach(function (seat) {
+                seat.classList.add("selected-seat");
+            });
+
+            const selected = document.querySelectorAll(".selected-seat");
+            const seatNames = [];
+
+            selected.forEach(function (seat) {
+                seatNames.push(seat.textContent);
+            });
+
+            document.getElementById("selectedSeats").textContent =
+                seatNames.join(", ");
+        });
+        document.getElementById("checkBudget").addEventListener("click", function () {
+
+            const budget = Number(document.getElementById("budget").value);
+
+            if (budget <= 0) {
+                document.getElementById("budgetResult").innerHTML =
+                    "Please enter a valid budget.";
+                return;
+            }
+
+            const ticketPrice = 200;
+            const selectedSeats = document.querySelectorAll(".selected-seat").length;
+            const totalTicketCost = selectedSeats * ticketPrice;
+
+            const foodItems = document.querySelectorAll(".food-item:checked");
+            let foodCost = 0;
+
+            foodItems.forEach(function (item) {
+                foodCost += Number(item.value);
+            });
+
+            const totalCost = totalTicketCost + foodCost;
+            const remaining = budget - totalCost;
+
+            if (remaining >= 0) {
+
+                document.getElementById("budgetResult").innerHTML =
+                    "Tickets: ₹" + totalTicketCost +
+                    "<br>Food: ₹" + foodCost +
+                    "<br>Total: ₹" + totalCost +
+                    '<div class="budget-ok">Remaining: ₹' + remaining + "</div>";
+
+            } else {
+
+                document.getElementById("budgetResult").innerHTML =
+                    "Tickets: ₹" + totalTicketCost +
+                    "<br>Food: ₹" + foodCost +
+                    "<br>Total: ₹" + totalCost +
+                    '<div class="budget-exceed">Remaining: ₹' + remaining +
+                    "<br>You are ₹" + Math.abs(remaining) +
+                    " over your budget.<br>Try removing one food item to stay within budget.</div>";
+            }
+        });
+        
+        document.getElementById("printTicket").addEventListener("click", function () {
+            window.print();
+        });
+        fetch("http://localhost:3000/food")
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (foodItems) {
+
+                console.log("Food from database:", foodItems);
+
+                const foodList = document.getElementById("foodList");
+
+                foodItems.forEach(function (food) {
+
+                    const label = document.createElement("label");
+
+                    label.innerHTML =
+                        '<input type="checkbox" class="food-item" value="' +
+                        food.price + '">' +
+                        " " + food.food_name +
+                        " - ₹" + food.price;
+
+                    foodList.appendChild(label);
+
+                    const lineBreak = document.createElement("br");
+
+                    foodList.appendChild(lineBreak);
+
+                });
+
+            })
+            .catch(function (error) {
+
+                console.log("Error loading food:", error);
+
+            });
+        document.getElementById("budgetToggle").addEventListener("click", function () {
+
+            const budgetContent = document.getElementById("budgetContent");
+
+            if (budgetContent.style.display === "block") {
+                budgetContent.style.display = "none";
+            } else {
+                budgetContent.style.display = "block";
+            }
+
+        });
+        document.getElementById("foodToggle").addEventListener("click", function () {
+
+            const foodContent = document.getElementById("foodContent");
+
+            if (foodContent.style.display === "block") {
+                foodContent.style.display = "none";
+            } else {
+                foodContent.style.display = "block";
+            }
+
+        });
+        document.getElementById("paymentButton").parentElement.style.display = "none";
+       
+        document.getElementById("paymentButton").addEventListener("click", function () {
+
+            const selectedSeats = document.querySelectorAll(".selected-seat");
+            const selectedShow = document.querySelector(".show-times button.selected");
+
+            if (!selectedShow) {
+                alert("Please select a show time.");
+                return;
+            }
+
+            if (selectedSeats.length === 0) {
+                alert("Please select at least one seat.");
+                return;
+            }
+
+            const seatNames = Array.from(selectedSeats).map(function (seat) {
+                return seat.textContent;
+            }).join(", ");
+
+            const foodNames = Array.from(document.querySelectorAll(".food-item:checked"))
+                .map(function (food) {
+                    return food.parentElement.textContent.trim();
+                })
+                .join(", ");
+
+            const foodDelivery =
+                document.querySelector('input[name="foodDelivery"]:checked');
+
+            const bookingData = {
+
+                movieId: movieId,
+
+                movieName: document.getElementById("movieTitle").textContent,
+
+                showId: selectedShow.dataset.showId,
+
+                showTime: selectedShow.textContent,
+
+                seats: seatNames,
+
+                food: foodNames || "No food selected",
+
+                foodDelivery: foodDelivery
+                    ? foodDelivery.value
+                    : "Not selected"
+
+            };
+
+            localStorage.setItem(
+                "pendingBooking",
+                JSON.stringify(bookingData)
+            );
+
+            window.location.href = "payment.html";
+
+        });
+    </script>
+</body>
+
+</html>

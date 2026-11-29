@@ -1,0 +1,365 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f4f8;
+    color: #222;
+}
+
+/* Header */
+
+header {
+    background: #17172f;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    margin: 0 0 10px;
+    font-size: 36px;
+}
+
+header p {
+    margin: 0;
+    font-size: 16px;
+}
+
+/* Main container */
+
+.container {
+    width: 90%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+/* Search area */
+
+.search-box {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.search-box h2 {
+    margin-top: 0;
+}
+
+.search-box input[type="text"] {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.search-box select {
+    padding: 10px;
+    margin-right: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.search-box label {
+    margin-right: 10px;
+}
+
+/* Movie section */
+
+.movie-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.movie-card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.movie-card h3 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.movie-card p {
+    color: #555;
+}
+
+/* Buttons */
+
+button {
+    background: #17172f;
+    color: white;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #30305c;
+}
+
+/* Mobile */
+
+@media (max-width: 700px) {
+
+    .movie-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-box select {
+        margin-top: 10px;
+    }
+}
+.show-times button.selected {
+    background-color: #4f46e5;
+    color: white;
+    border: 2px solid #312e81;
+}
+.screen {
+    background: #ddd;
+    padding: 10px;
+    text-align: center;
+    margin: 20px auto;
+    max-width: 400px;
+    border-radius: 5px;
+    font-weight: bold;
+}
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(6, 45px);
+    gap: 10px;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.seat {
+    padding: 10px 5px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+#seatSection {
+    display: none;
+}
+.seat.selected-seat {
+    background: green;
+    color: white;
+}
+
+.budget-ok {
+    margin-top: 8px;
+    color: green;
+    font-weight: bold;
+}
+
+.budget-exceed {
+    margin-top: 8px;
+    color: red;
+    font-weight: bold;
+}
+.digital-ticket {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.digital-ticket h3 {
+    margin-top: 0;
+}
+
+.digital-ticket p {
+    margin: 8px 0;
+}
+.ticket-qr {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.qr-box {
+    width: 70px;
+    height: 70px;
+    margin: auto;
+    border: 2px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+.digital-ticket {
+    display: none;
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: white;
+    max-width: 400px;
+}
+
+.digital-ticket h3 {
+    margin-top: 0;
+    text-align: center;
+}
+
+.digital-ticket p {
+    margin: 8px 0;
+}
+
+.ticket-qr {
+    text-align: center;
+    margin-top: 15px;
+}
+
+.qr-box {
+    width: 70px;
+    height: 70px;
+    margin: auto;
+    border: 2px solid #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 45px;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+
+    .digital-ticket,
+    .digital-ticket * {
+        visibility: visible;
+    }
+
+    .digital-ticket {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+
+    #printTicket {
+        display: none;
+    }
+}
+.user-section {
+    margin: 20px auto;
+    padding: 15px;
+    max-width: 400px;
+}
+
+.user-section input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    box-sizing: border-box;
+}
+
+.user-section button {
+    padding: 10px 20px;
+    cursor: pointer;
+}
+
+#loginMessage {
+    margin-top: 10px;
+    font-weight: bold;
+}
+.login-page {
+    text-align: center;
+    margin-top: 100px;
+}
+
+.login-box {
+    width: 320px;
+    margin: 30px auto;
+    padding: 25px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: white;
+}
+
+.login-box input {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+.login-box button {
+    padding: 10px 25px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+#loginMessage {
+    margin-top: 15px;
+    font-weight: bold;
+}
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 300px;
+}
+
+.admin-menu button {
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+.admin-section {
+    display: none;
+    margin-top: 25px;
+}
+.admin-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+.booking-button {
+    position: fixed;
+    top: 55px;
+    right: 20px;
+    padding: 10px 15px;
+    cursor: pointer;
+    z-index: 1000;
+}
+.booked-seat {
+    background-color: #999;
+    color: white;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+.section-button {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 8px;
+}
+
+.section-content {
+    display: none;
+    padding: 15px 0;
+}
+#seatSection {
+    display: none;
+}

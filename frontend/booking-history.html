@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Booking History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>🎟️ My Booking History</h1>
+        <p>View your previous movie bookings</p>
+    </header>
+
+    <div class="container">
+
+        <div id="bookingHistory">
+            <p>No bookings found.</p>
+        </div>
+
+        <br>
+
+        <button onclick="window.location.href='index.html'">
+            🎬 Back to Movies
+        </button>
+
+    </div>
+<script>
+
+const userPhone = localStorage.getItem("userPhone");
+
+fetch("http://localhost:3000/users/by-phone/" + userPhone)
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(user) {
+
+        return fetch("http://localhost:3000/bookings/user/" + user.user_id);
+
+    })
+    .then(function(response) {
+        return response.json();
+    })
+    .then(function(bookings) {
+
+        const bookingHistory = document.getElementById("bookingHistory");
+
+        if (bookings.length === 0) {
+            bookingHistory.innerHTML = "<p>No bookings found.</p>";
+            return;
+        }
+
+        bookingHistory.innerHTML = "";
+
+        bookings.forEach(function(booking) {
+
+            const bookingElement = document.createElement("div");
+
+            bookingElement.innerHTML =
+                "<h3>🎟️ Booking " + booking.booking_id + "</h3>" +
+                "<p><strong>Movie:</strong> " + booking.movie_name + "</p>" +
+                "<p><strong>Show Time:</strong> " + booking.show_time + "</p>" +
+                "<p><strong>Seats:</strong> " + booking.seat_numbers + "</p>" +
+                "<p><strong>Food:</strong> " +
+                (booking.food_items || "No food selected") + "</p>" +
+                "<p><strong>Payment:</strong> " +
+                booking.payment_method + "</p>" +
+                "<hr>";
+
+            bookingHistory.appendChild(bookingElement);
+
+        });
+
+    })
+    .catch(function(error) {
+
+        console.log("Error loading booking history:", error);
+
+    });
+
+</script>
+</body>
+
+</html>

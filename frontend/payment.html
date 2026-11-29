@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Payment - Smart Movie Booking</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>💳 Payment</h1>
+
+</header>
+
+
+<div class="container">
+
+    <div class="payment-page">
+
+        <h2>Complete Your Booking</h2>
+
+        <p>
+            <strong>Movie:</strong>
+            <span id="paymentMovie"></span>
+        </p>
+
+        <p>
+            <strong>Show Time:</strong>
+            <span id="paymentTime"></span>
+        </p>
+
+        <p>
+            <strong>Seats:</strong>
+            <span id="paymentSeats"></span>
+        </p>
+
+        <p>
+            <strong>Food:</strong>
+            <span id="paymentFood"></span>
+        </p>
+
+        <p>
+            <strong>Food Delivery:</strong>
+            <span id="paymentDelivery"></span>
+        </p>
+
+
+        <h3>Select Payment Method</h3>
+
+
+        <label>
+            <input type="radio" name="payment" value="UPI">
+            📱 UPI
+        </label>
+
+        <br><br>
+
+
+        <label>
+            <input type="radio" name="payment" value="CARD">
+            💳 Card
+        </label>
+
+        <br><br>
+
+
+        <label>
+            <input type="radio" name="payment" value="CASH">
+            💵 Cash at Counter
+        </label>
+
+        <br><br>
+
+
+        <button id="bookNow">
+            🎟️ Book Now
+        </button>
+
+        <p id="paymentMessage"></p>
+
+
+        <!-- DIGITAL TICKET -->
+
+        <div id="digitalTicket" class="digital-ticket">
+
+            <h2>🎟️ Digital Ticket</h2>
+
+            <p>
+                <strong>Booking ID:</strong>
+                <span id="ticketBookingId"></span>
+            </p>
+
+            <p>
+                <strong>Movie:</strong>
+                <span id="ticketMovie"></span>
+            </p>
+
+            <p>
+                <strong>Show Time:</strong>
+                <span id="ticketTime"></span>
+            </p>
+
+            <p>
+                <strong>Seats:</strong>
+                <span id="ticketSeats"></span>
+            </p>
+
+            <p>
+                <strong>Food:</strong>
+                <span id="ticketFood"></span>
+            </p>
+
+            <p>
+                <strong>Food Delivery:</strong>
+                <span id="ticketDelivery"></span>
+            </p>
+
+            <p>
+                <strong>Payment:</strong>
+                <span id="ticketPayment"></span>
+            </p>
+
+
+            <div class="ticket-qr">
+
+                <div class="qr-box">
+                    ▦
+                </div>
+
+                <p>Scan for ticket details</p>
+
+                <button onclick="window.print()">
+                    🖨️ Print Ticket
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+const bookingData =
+    JSON.parse(localStorage.getItem("pendingBooking"));
+
+
+if (!bookingData) {
+
+    alert("No booking information found.");
+
+    window.location.href = "index.html";
+
+}
+
+
+// Display booking information
+
+document.getElementById("paymentMovie").textContent =
+    bookingData.movieName;
+
+document.getElementById("paymentTime").textContent =
+    bookingData.showTime;
+
+document.getElementById("paymentSeats").textContent =
+    bookingData.seats;
+
+document.getElementById("paymentFood").textContent =
+    bookingData.food;
+
+document.getElementById("paymentDelivery").textContent =
+    bookingData.foodDelivery;
+
+
+// Book Now
+
+document.getElementById("bookNow").addEventListener("click", function() {
+
+    const paymentMethod =
+        document.querySelector('input[name="payment"]:checked');
+
+
+    if (!paymentMethod) {
+
+        document.getElementById("paymentMessage").textContent =
+            "Please select a payment method.";
+
+        return;
+
+    }
+
+
+    const userPhone =
+        localStorage.getItem("userPhone");
+
+
+    fetch(
+        "http://localhost:3000/users/by-phone/" +
+        userPhone
+    )
+
+    .then(function(response) {
+
+        return response.json();
+
+    })
+
+    .then(function(user) {
+
+
+        return fetch(
+            "http://localhost:3000/bookings",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    user_id: user.user_id,
+
+                    show_id: bookingData.showId,
+
+                    seat_numbers: bookingData.seats,
+
+                    food_items: bookingData.food,
+
+                    payment_method:
+                        paymentMethod.value
+
+                })
+
+            }
+        );
+
+    })
+
+    .then(function(response) {
+
+        return response.json();
+
+    })
+
+    .then(function(data) {
+
+
+        console.log("Booking saved:", data);
+
+
+        return fetch(
+            "http://localhost:3000/payments",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    booking_id: data.booking_id,
+
+                    payment_method:
+                        paymentMethod.value
+
+                })
+
+            }
+        );
+
+    })
+
+    .then(function(response) {
+
+        return response.json();
+
+    })
+
+    .then(function(paymentData) {
+
+
+        console.log(
+            "Payment saved:",
+            paymentData
+        );
+
+
+        // Generate ticket
+
+        const bookingId =
+            "MB" +
+            Math.floor(
+                100000 +
+                Math.random() * 900000
+            );
+
+
+        document.getElementById(
+            "ticketBookingId"
+        ).textContent = bookingId;
+
+
+        document.getElementById(
+            "ticketMovie"
+        ).textContent =
+            bookingData.movieName;
+
+
+        document.getElementById(
+            "ticketTime"
+        ).textContent =
+            bookingData.showTime;
+
+
+        document.getElementById(
+            "ticketSeats"
+        ).textContent =
+            bookingData.seats;
+
+
+        document.getElementById(
+            "ticketFood"
+        ).textContent =
+            bookingData.food;
+
+
+        document.getElementById(
+            "ticketDelivery"
+        ).textContent =
+            bookingData.foodDelivery;
+
+
+        document.getElementById(
+            "ticketPayment"
+        ).textContent =
+            paymentMethod.value;
+
+
+        document.getElementById(
+            "paymentMessage"
+        ).textContent =
+            "Payment successful! Booking confirmed.";
+
+
+        document.getElementById(
+            "digitalTicket"
+        ).style.display = "block";
+
+
+        // Prevent duplicate booking
+
+        document.getElementById(
+            "bookNow"
+        ).disabled = true;
+
+
+        localStorage.removeItem(
+            "pendingBooking"
+        );
+
+
+    })
+
+    .catch(function(error) {
+
+        console.log(
+            "Booking error:",
+            error
+        );
+
+        document.getElementById(
+            "paymentMessage"
+        ).textContent =
+            "Unable to complete booking.";
+
+    });
+
+});
+
+</script>
+
+</body>
+
+</html>
